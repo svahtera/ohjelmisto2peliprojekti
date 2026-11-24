@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hammarkin kilpailu</title>
+    <script src="app.js"></script> <!-- import main js file -->
+    <link rel="stylesheet" href="style.css"> <!-- import main css file -->
+    <!-- import font: -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dosis:wght@303&family=Elsie+Swash+Caps:wght@400;900&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header>
+        <p>Hammarkin kilpailu</p>
+    </header>
+    <main> 
+        <div id="newGameForm">
+            <h1>Aloita uusi peli</h1>
+            <form action="/api/newgame" method="post">
+                <label for="name">Nimi:</label>
+                <input type="text" id="name" name="name" placeholder="Syötä nimesi">
+                <label for="age">Ikä:</label>
+                <input type="text" id="age" name="age" placeholder="Syötä ikäsi">
+                <div class="buttons">
+                    <!-- <button type="submit">Aloita peli [DEACTIVATED FOR NOW BECAUSE WE DONT HAVE THE API YET] </button> -->
+                     <a href="peli.html">Aloita peli</a>
+                    <label id="loadSaveButton" for="fileSelector">Jatka tallennuksesta</label>
+                    <input type="file" id="fileSelector" class="fileSelector">
+                </div>
+            </form>
+        </div>
+    </main>
+</body>
+</html>
