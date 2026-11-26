@@ -76,3 +76,19 @@ button, a {
 #fileSelector {
     display: none;
 }
+
+.luutSelect {
+    display: flex;
+    align-items: center;
+}
+
+.luutSelect label {
+    font-size: 1.5rem;
+    
+}
+
+#playerBonesCheckbox {
+    font: inherit;
+    width: 1.5em;
+    height: 1.5em;
+}
