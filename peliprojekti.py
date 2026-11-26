@@ -1,5 +1,3 @@
-import roomdat
-
 import json
 import os
 
@@ -8,6 +6,10 @@ playerInput=""
 bRunning=True
 bWin=False
 
+#Huonedata
+with open("roomdat.json", "r") as dataRead:
+    roomData = json.load(dataRead)
+    
 ##Asetukset ja pelaaja
 class Player:
     def __init__(self, sName, iAge, bBones, location, inventory=[], usedItems=[]):
@@ -18,7 +20,7 @@ class Player:
         self.inventory=inventory
         self.usedItems=usedItems
 
-    def move():
+    def move(destination):
         #Jos pelaajalla on luut, kysytään mihin mennään. Jos ei ole, pelaaja ei voi liikkua
 
         #Jos on, tarkastetaan pääseekö nykysijainnista kohteeseen, ja annetaan pelaajalle uusi sijainti
@@ -28,7 +30,7 @@ class Player:
             #Minne mennään?
             sTarget=str.capitalize(input("\nMihin haluat liikkua? "))
             if sTarget in pelaaja.location["Dest"]:
-                    for i in roomdat.dictRooms:
+                    for i in roomData:
                         if i["Name"]==sTarget:
 
                             #Ei avainta, suorita liike
@@ -61,7 +63,7 @@ class Player:
 ##Esineet
 class Item():
     #Listaus ja käyttö
-    def show():
+    def show(item):
         print("\nKannat:")
         if pelaaja.inventory!=[]:
             num=0
@@ -109,6 +111,71 @@ class Item():
         else:
             print(f"Et löydä esinettä {sItemTaken}.")
 
+#Tallennus
+def save():
+
+    #Rakenna päivitetty lista huoneiden esineistä
+    with open("roomdat.json", "r") as dataRead:
+        dataRaw = json.load(dataRead)
+    remainItems = []
+
+    for room in roomData:
+        for roomRaw in dataRaw:
+            if (room["Name"] == roomRaw["Name"]) and (room["Items"] != roomRaw["Items"]):
+                remainItems.append(
+                    {
+                        "Name":room["Name"],
+                        "Items":room["Items"]
+                    }
+                    )
+
+    saveData={
+        "sName":pelaaja.sName,
+        "iAge":pelaaja.iAge,
+        "bBones":pelaaja.bBones,
+        "location":pelaaja.location["Name"],
+        "inventory":pelaaja.inventory,
+        "usedItems":pelaaja.usedItems,
+        "remainItems":remainItems
+    }
+    
+    saveFolder = "./save"
+    if not os.path.exists(saveFolder):
+        os.makedirs(saveFolder)
+
+    with open(sSavePath, "w") as saveFile:
+        json.dump(saveData, saveFile)
+
+    print("\nTallennettu!")
+
+#Lataus
+def load():
+    with open(sSavePath, "r") as saveFile:
+        saveData=json.load(saveFile)
+
+    sName=saveData["sName"]
+    iAge=saveData["iAge"]
+    bBones=saveData["bBones"]
+    location=saveData["location"]
+    inventory=saveData["inventory"]
+    usedItems=saveData["usedItems"]
+    remainItems=saveData["remainItems"]
+
+    for room in roomData:
+        if room["Name"]==location:
+            location=room
+
+
+    #Päivitä huoneiden esineet
+    for loadRoom in remainItems:
+        for room in roomData:
+            if loadRoom["Name"] == room["Name"]:
+                room["Items"] = loadRoom["Items"]
+
+    pelaaja=Player(sName, iAge, bBones, location, inventory, usedItems)
+    print(f"Tervetuloa takaisin, {pelaaja.sName}!")
+    return pelaaja
+
 #Pelin päätös
 def endGame():
     iScore=0
@@ -134,27 +201,14 @@ bBones=False
 bContinue=False
 
 sName=input("Nimesi: ")
-sSavePath=(f"./peliprojekti/save/{sName}.json")
+sSavePath=(f"./save/{sName}.json")
 
 #Kysy tallennuksen jatkamista
 if os.path.exists(sSavePath):
     playerInput=input("(J)atka tallennuksesta?\n")
     if str.upper(playerInput)=="J":
         bContinue=True
-        with open(sSavePath, "r") as saveFile:
-            saveData=json.load(saveFile)
-        sName=saveData["sName"]
-        iAge=saveData["iAge"]
-        bBones=saveData["bBones"]
-        location=saveData["location"]
-        for i in roomdat.dictRooms:
-            if i["Name"]==location:
-                location=i
-        inventory=saveData["inventory"]
-        usedItems=saveData["usedItems"]
-        pelaaja=Player(sName, iAge, bBones, location, inventory, usedItems)
-        print(f"Tervetuloa takaisin, {pelaaja.sName}!")
-
+        pelaaja=load()
 
 #Uusi pelaaja
 if bContinue==False:
@@ -170,7 +224,10 @@ if bContinue==False:
     playerInput=input("(L)uut?")
     if str.upper(playerInput)=="L":
         bBones=True
-    location=roomdat.dictRooms[0]
+
+    
+
+    location=roomData[0]
     pelaaja=Player(sName, iAge, bBones, location)
 
     #Ikäportti
@@ -215,34 +272,32 @@ while bRunning == True:
 
     playerInput=input()
 
+    #Jaetaan pelaajan komento muotoon komentoparametri
+    #Neljä ensimmäistä merkkiä on komento, sen jälkeiset parametri
+    #Tällä hetkellä parametrit eivät tee mitään
+
+    command=playerInput[:4]
+    param=playerInput[4:]
+
     #Liike
-    if playerInput=="1":
-        Player.move()
+    if playerInput=="move":
+        Player.move(param)
+
     #Inventaario-operaatiot
-    if playerInput=="2":
-        Item.take()
-    if playerInput=="3":
-        Item.show()
+    if command=="take":
+        Item.take(param)
+    if command=="item":
+        Item.show(param)
     if pelaaja.location["Name"]=="Kartano":
-        if str.capitalize(playerInput)=="P":
+        if command=="endg":
             bWin=True
             endGame()
 
     #Lopetus
-    if str.upper(playerInput)=="L":
+    if command=="quit":
         bRunning=False
 
 #Lopetus
 playerInput=input("(T)allenna?\n")
 if str.upper(playerInput)=="T":
-    saveData={
-        "sName":pelaaja.sName,
-        "iAge":pelaaja.iAge,
-        "bBones":pelaaja.bBones,
-        "location":pelaaja.location["Name"],
-        "inventory":pelaaja.inventory,
-        "usedItems":pelaaja.usedItems
-    }
-    print("\nTallennettu!")
-    with open(sSavePath, "w") as saveFile:
-        json.dump(saveData, saveFile)
+    save()

@@ -1,4 +1,4 @@
-dictRooms=[
+[
     {
         "Name":"Tori",
         "Desc":"Näet kauppiaan myymässä miekkaa, toisen myymässä lyhtyä. Tie johtaa kartanolle, jossa kreivi Hammark asuu. Torin rajalla sijaitsee alkemistin talo. Polut vievät suolle ja mäelle.",
@@ -60,4 +60,5 @@ dictRooms=[
         "Items":[],
         "Dest":["Tori"],
         "ReqItem":""
-    },]
+    }
+]
