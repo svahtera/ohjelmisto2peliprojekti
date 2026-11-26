@@ -26,9 +26,11 @@ class Player:
         #Jos on, tarkastetaan pääseekö nykysijainnista kohteeseen, ja annetaan pelaajalle uusi sijainti
 
         if pelaaja.bBones==True:
-
+            if not destination:
+                print("No parameter specified. Try again.") # EI TARVITA MYÖHEMMIN KUN TULEE API SILLÄ LIIKKUMINEN TAPAHTUU PAINIKKEILLA SIVULTA
+                return
             #Minne mennään?
-            sTarget=str.capitalize(input("\nMihin haluat liikkua? "))
+            sTarget=str.capitalize(destination)
             if sTarget in pelaaja.location["Dest"]:
                     for i in roomData:
                         if i["Name"]==sTarget:
@@ -98,11 +100,14 @@ class Item():
             print("Ei mitään")
 
     #Keräys
-    def take():
-        sItemTaken=str.capitalize(input("Kerää esine: "))
+    def take(item):
+        sItemTaken=str.capitalize(item)
 
         #Jos esine on olemassa, se lisätään pelaajalle
         #Jos ei, kerrotaan ettei sitä ole
+        if not item:
+            print("No parameter specified. Try again.") # EI TARVITA MYÖHEMMIN KUN TULEE API SILLÄ LIIKKUMINEN TAPAHTUU PAINIKKEILLA SIVULTA
+            return
 
         if sItemTaken in pelaaja.location["Items"]:
             pelaaja.inventory.append(sItemTaken)
@@ -274,13 +279,12 @@ while bRunning == True:
 
     #Jaetaan pelaajan komento muotoon komentoparametri
     #Neljä ensimmäistä merkkiä on komento, sen jälkeiset parametri
-    #Tällä hetkellä parametrit eivät tee mitään
 
     command=playerInput[:4]
-    param=playerInput[4:]
+    param=playerInput[4:].strip()
 
     #Liike
-    if playerInput=="move":
+    if command=="move":
         Player.move(param)
 
     #Inventaario-operaatiot
@@ -296,6 +300,7 @@ while bRunning == True:
     #Lopetus
     if command=="quit":
         bRunning=False
+        # TÄMÄ EI SAA SULKEA PALVELINTA KUN TÄMÄ TOIMII BACKENDINÄ TULEVAISUUDESSA
 
 #Lopetus
 playerInput=input("(T)allenna?\n")
