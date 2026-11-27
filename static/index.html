@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Hammarkin kilpailu</title>
-    <script src="app.js"></script> <!-- import main js file -->
-    <link rel="stylesheet" href="style.css"> <!-- import main css file -->
+    <script src="/static/js/app.js"></script> <!-- import main js file -->
+    <link rel="stylesheet" href="/static/css/style.css"> <!-- import main css file -->
     <!-- import font: -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,9 +20,9 @@
             <h1>Aloita uusi peli</h1>
             <form action="/api/game/new" method="post">
                 <label for="name">Nimi:</label>
-                <input type="text" id="name" name="name" placeholder="Syötä nimesi">
+                <input type="text" id="name" name="name" placeholder="Syötä nimesi" required>
                 <label for="age">Ikä:</label>
-                <input type="text" id="age" name="age" placeholder="Syötä ikäsi">
+                <input type="text" id="age" name="age" placeholder="Syötä ikäsi" required>
                 <div class="luutSelect">
                     <label for="playerBonesCheckbox">Luut?</label>
                     <input type="checkbox" id="playerBonesCheckbox" name="playerBones">

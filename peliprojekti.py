@@ -11,7 +11,7 @@ bWin=False
 dataPath = os.path.join(os.path.dirname(__file__), "roomdat.json")
 with open(dataPath, "r", encoding='utf-8') as dataRead:
     roomData = json.load(dataRead)
-        
+
 ##Asetukset ja pelaaja
 class Player:
     def __init__(self, sName, iAge, bBones, location, inventory=[], usedItems=[]):
