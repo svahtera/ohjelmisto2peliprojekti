@@ -17,6 +17,12 @@ def view(state):
                 "hints": [],
                 "points": 0,
             }
+
+            view["points"] = score(state)
+
+            if "hints" in location:
+                view["hints"] = location["hints"]
+
             if location == "Kartano":
                 view["can_return"] = True
             else:
@@ -37,14 +43,30 @@ def score(state):
 #Päätös
 def endGame(state):
     name = state["sName"]
+                        
     #määritellään voittaako vai häviääkö pelaaja
     if state["bWin"] == True:
-        message = "voitit pelin"
+        points = score(state)
+        if points>=30:
+            print("Kreivi Hammark on vakuuttunut suorituksesi, ja palkitsee sinut ylellisellä kartanolla hovin kera!")
+        elif points>=15:
+            print("Saaliisi saa kehut kreivi Hammarkilta, mutta palkkiosi on vaatimaton.")
+        else:
+            print("Ihmeellistä että edes suoriuduit näin alhaisesti! Yritähän uudelleen!")
+
+    elif state["bBones"]  == False:
+        message = "Sinulla ei ole luita. Olet kykenemätön liikkumana omin voimin."
+
     elif state["bGameOver"] == True:
-        message = "hävisit pelin"
+        for room in roomData:
+            if room["Name"] == state["location"]:
+                message = room["failDesc"]
+                break
+
     else:
         message = "miten edes pääsit tänne?"
-    points= score(state)
+        
+
     return name, points, message
 
 app = Flask(__name__)
@@ -106,59 +128,104 @@ def new_game(name="PLACEHOLDER", age=12, bones=False):
 
 @app.route("/api/game/action")
 def action(state, action, params):
-    #Pelaajan tilan muuttujat
-    usedItems = []
+    #Pelaajan sijainti
     for room in roomData:
         if room["Name"] ==  state["location"]:
             location = room
             break
-    usedItems = state["usedItems"]
 
     #Placeholder teksti
     message = "Tässä ei ole vielä mitään"
 
     if action == "move":
-        #Minne mennään?
-        #Tappiotekstit parempi siirtää endGameen
-        if params in location["Dest"]:
-            for room in roomData:
-                if room["Name"]==params:
+        usedItems = state["usedItems"]
+
+        #Pelaaja häviää jos ei ole luita
+        if state["bBones"] == False:
+            state["bGameOver"] = True
+
+        else:
+            #Minne mennään?
+            if params in location["Dest"]:
+                for room in roomData:
+                    if room["Name"]==params:
+                        destination = room
+                        break
 
                     #Ei avainta, suorita liike
                     if location["ReqItem"] == "":
-                        location = room["Name"]
+                        location = destination["Name"]
 
-                    #Nykyisen sijainnin ja seuraavan huoneen avain sama, testaa onko käytetty.
-                    elif location["ReqItem"] == room["ReqItem"]:
-                        #Jos on käytetty, suorita liike.
-                        if location["ReqItem"] in usedItems:
-                            #Jos pelaaja on peikon huoneessa, varmista että peikko on voitettu
-                            if location["Name"]=="Syvä luola" and "Miekka" not in usedItems:
-                                message = location["FailDesc"]
-                                endGame()
-                            else:
-                                location = room["Name"]
+                    #Huoneella on avain, ei peikon huone
+                    elif (location["Name"] != "Syvä luola"):
+                    #Suorita liike jos huoneen avain on käytetty.
+                        if (location["ReqItem"] in usedItems):
+                            location = destination["Name"]
                         else:
-                            #Takaisin normaalissa huoneessa
                             message = location["FailDesc"]
                             endGame()
+
                     else:
-                        location = room["Name"]
+                        #Syvästä luolasta ei voi poistua ennen kun on voittanut peikon
+                        if "Miekka" not in usedItems:
+                            state["bGameOver"] = True
+                        else:
+                            location = destination["Name"]
+
+                state["location"] = location
+
+            else:
+                # Tälle ei ei ole tarvetta jos liike tehdään painikkeilla
+                message = f"Et löydä paikkaa {params}."
+
+    if action == "take":
+        if params in location["Items"]:
+            state.inventory.append(params)
+            #Jos huoneesta on kerätty jo esineitä, poista esine huoneesta
+            if location["name"] in state["remainItems"]:
+                state.remainItems["Items"].pop(params)
+
+            #Jos huoneesta ei ole kerätty esineitä, luo uusi key remainItemsiin ja poista params
+            else:
+                state.remainItems[location["Name"]] = location["Items"]
+                state.remainItems["Items"].pop(params)
+            message = f"Keräät esineen {params}."
+
         else:
-            # Tälle ei pitäisi olla tarvetta
-            message = f"Et löydä paikkaa {params}."
-        state["location"] = room["Name"]
-    else:
-        message = "Sinulla ei luita. Olet kykenemätön liikkumana omin voimin."
+            message = f"Et löydä esinettä {params}."
+
+    if action == "use":
+
+        #Onko esine huoneen vaatimuksissa
+        if location["ReqItem"] == params:
+            state["inventory"].remove(params)
+            state["usedItems"].append(params)
+
+        #Käyttääkö pelaaja miekkaa peikkoa vastaan?
+        elif state["location"]["Name"] == "Syvä luola" and params == "Miekka":
+            state["inventory"].remove(params)
+            state["usedItems"].append(params)
+
+        else:
+            message = f"Tämä ei ole oikea paikka esineelle {params}."
+
+    if action == "return":
+        state["bWin"] = True
         endGame()
 
+    if action == "look":
+        pass
 
     response = {
         "state": state,
         "message": message,
         "view": view(state)
     }
-    return response
+
+    if (state["bGameOver"] == True) or state["bWin"] == True:
+        endGame()
+    else:
+        return response
 
 
 if __name__ == '__main__':
