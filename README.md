@@ -52,3 +52,100 @@ instead of:
 ```
 
 This is because of the flask app routes allowing users to go to http://127.0.0.1:3000/peli.html as well as http://127.0.0.1:3000/static/peli.html
+
+
+# Flask routes
+
+POST /api/game/new
+
+
+Here are some test requests and responses, using Postman to do them since the frontend is not finished yet.
+
+Test request body:
+
+```json
+{
+  "name": "Test",
+  "age": 12,
+  "bones": true
+}
+```
+
+Response:
+```json
+{
+    "message": "Kreivi Hammark järjestää läänissään kilpailun, jossa on tavoitteena löytää häneen maalleen kadoitettuja aarteita. Palkkioksi hän tarjoaa talojaan, jos löytösi ovat riittävän vakuuttavia. Tutki Hammarkin maita, käytä löytämiäsi esineitä välttämään vaaroja.\nTorin kupeessa on hänen kartanonsa, johon voit palauttaa mitä löydät, kun uskot olevasi valmis.",
+    "state": {
+        "bBones": true,
+        "bGameOver": false,
+        "bWin": false,
+        "iAge": 12,
+        "inventory": [],
+        "location": "Tori",
+        "remainItems": {},
+        "sName": "Test",
+        "usedItems": []
+    },
+    "view": {
+        "can_return": false,
+        "description": "Näet kauppiaan myymässä miekkaa, toisen myymässä lyhtyä. Tie johtaa kartanolle, jossa kreivi Hammark asuu. Torin rajalla sijaitsee alkemistin talo. Polut vievät suolle ja mäelle.",
+        "hints": [],
+        "points": 0,
+        "room": "Tori"
+    }
+}
+```
+
+POST /api/game/action
+
+Test request body:
+
+```json
+{
+    "state": {
+        "bBones": true,
+        "bGameOver": false,
+        "bWin": false,
+        "iAge": 12,
+        "inventory": [],
+        "location": "Tori",
+        "remainItems": {},
+        "sName": "Test",
+        "usedItems": []
+    },
+    "action": "take",
+    "params": "Miekka"
+}
+```
+
+Response:
+
+```json
+{
+    "message": "Keräät esineen Miekka.",
+    "state": {
+        "bBones": true,
+        "bGameOver": false,
+        "bWin": false,
+        "iAge": 12,
+        "inventory": [
+            "Miekka"
+        ],
+        "location": "Tori",
+        "remainItems": {
+            "Tori": [
+                "Lyhty"
+            ]
+        },
+        "sName": "Test",
+        "usedItems": []
+    },
+    "view": {
+        "can_return": false,
+        "description": "Näet kauppiaan myymässä miekkaa, toisen myymässä lyhtyä. Tie johtaa kartanolle, jossa kreivi Hammark asuu. Torin rajalla sijaitsee alkemistin talo. Polut vievät suolle ja mäelle.",
+        "hints": [],
+        "points": 1,
+        "room": "Tori"
+    }
+}
+```

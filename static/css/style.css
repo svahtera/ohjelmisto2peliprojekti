@@ -27,6 +27,17 @@ main {
     margin-top: 2%;
 }
 
+.container {
+  display: flex;
+  gap: 20px;
+  max-width: 1200px;
+}
+
+.container div {
+  padding: 25px;
+  border: 1px solid var(--border);
+}
+
 input[type=text] {
     width: 100%;
     display: inline-block;
