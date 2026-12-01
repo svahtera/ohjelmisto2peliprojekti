@@ -14,45 +14,44 @@ def view(state):
             view = {
                 "room": room["Name"],
                 "description": room["Desc"],
-                "hints": [],
-                "points": 0,
+                "hints": room.get("hints", []),
+                "points": score(state),
             }
-
-            view["points"] = score(state)
-
-            if "hints" in location:
-                view["hints"] = location["hints"]
 
             if location == "Kartano":
                 view["can_return"] = True
             else:
                 view["can_return"] = False
 
+            return view
+    return None
+
 #Pisteytys
 def score(state):
     score = 0
     for i in state["inventory"]:
-        score=score+1
+        score += 1
         if i=="Kruunu" or i=="Valtikka":
-            score=score+19
+            score += 19
     for i in state["usedItems"]:
-        iScore=iScore+10
+        score += 10
 
     return score
 
 #Päätös
 def endGame(state):
     name = state["sName"]
+    points = score(state)
+    message = ""
                         
     #määritellään voittaako vai häviääkö pelaaja
     if state["bWin"] == True:
-        points = score(state)
         if points>=30:
-            print("Kreivi Hammark on vakuuttunut suorituksesi, ja palkitsee sinut ylellisellä kartanolla hovin kera!")
+            message = "Kreivi Hammark on vakuuttunut suorituksesi, ja palkitsee sinut ylellisellä kartanolla hovin kera!"
         elif points>=15:
-            print("Saaliisi saa kehut kreivi Hammarkilta, mutta palkkiosi on vaatimaton.")
+            message = "Saaliisi saa kehut kreivi Hammarkilta, mutta palkkiosi on vaatimaton."
         else:
-            print("Ihmeellistä että edes suoriuduit näin alhaisesti! Yritähän uudelleen!")
+            message = "Ihmeellistä että edes suoriuduit näin alhaisesti! Yritähän uudelleen!"
 
     elif state["bBones"]  == False:
         message = "Sinulla ei ole luita. Olet kykenemätön liikkumana omin voimin."
@@ -60,7 +59,7 @@ def endGame(state):
     elif state["bGameOver"] == True:
         for room in roomData:
             if room["Name"] == state["location"]:
-                message = room["failDesc"]
+                message = room["FailDesc"]
                 break
 
     else:
@@ -84,7 +83,7 @@ def leaderboard_page():
     return app.send_static_file("leaderboard.html")
 
 # Uusi peli
-@app.route("/api/game/new")
+@app.route("/api/game/new") # Pitää muuttaa app.post kun otetaan dataa sitten myöhemmin. ja pitää ottaa samalla tavalla request.get_json kun api/game/action
 def new_game(name="PLACEHOLDER", age=12, bones=False):
 
     #Pelaajan tila alussa
@@ -95,7 +94,7 @@ def new_game(name="PLACEHOLDER", age=12, bones=False):
         "location": "Tori",
         "inventory": [],
         "usedItems": [],
-        "remainItems": [],
+        "remainItems": {},
         "bGameOver": False,
         "bWin": False
         #Vaihtoehtoisesti:
@@ -126,11 +125,13 @@ def new_game(name="PLACEHOLDER", age=12, bones=False):
 
     return response
 
-@app.route("/api/game/action")
-def action(state, action, params):
+@app.post("/api/game/action")
+def action():
+    data = request.get_json()
+    state, action, params = data["state"], data["action"], data.get("params", None)
     #Pelaajan sijainti
     for room in roomData:
-        if room["Name"] ==  state["location"]:
+        if room["Name"] == state["location"]:
             location = room
             break
 
@@ -148,49 +149,47 @@ def action(state, action, params):
             #Minne mennään?
             if params in location["Dest"]:
                 for room in roomData:
-                    if room["Name"]==params:
+                    if room["Name"] == params:
                         destination = room
+                        message = f"Siirryit paikkaan {params}"
                         break
 
-                    #Ei avainta, suorita liike
-                    if location["ReqItem"] == "":
-                        location = destination["Name"]
+                #Ei avainta, suorita liike
+                if location["ReqItem"] == "":
+                    state["location"] = destination["Name"]
 
-                    #Huoneella on avain, ei peikon huone
-                    elif (location["Name"] != "Syvä luola"):
-                    #Suorita liike jos huoneen avain on käytetty.
-                        if (location["ReqItem"] in usedItems):
-                            location = destination["Name"]
-                        else:
-                            message = location["FailDesc"]
-                            endGame()
-
+                #Huoneella on avain, ei peikon huone
+                elif (location["Name"] != "Syvä luola"):
+                #Suorita liike jos huoneen avain on käytetty.
+                    if (location["ReqItem"] in usedItems):
+                        state["location"] = destination["Name"]
                     else:
-                        #Syvästä luolasta ei voi poistua ennen kun on voittanut peikon
-                        if "Miekka" not in usedItems:
-                            state["bGameOver"] = True
-                        else:
-                            location = destination["Name"]
+                        state["bGameOver"] = True
 
-                state["location"] = location
+                else:
+                    #Syvästä luolasta ei voi poistua ennen kun on voittanut peikon
+                    if "Miekka" not in usedItems:
+                        state["bGameOver"] = True
+                    else:
+                        state["location"] = destination["Name"]
 
             else:
                 # Tälle ei ei ole tarvetta jos liike tehdään painikkeilla
                 message = f"Et löydä paikkaa {params}."
 
     if action == "take":
-        if params in location["Items"]:
-            state.inventory.append(params)
-            #Jos huoneesta on kerätty jo esineitä, poista esine huoneesta
-            if location["name"] in state["remainItems"]:
-                state.remainItems["Items"].pop(params)
+        if location["Name"] in state["remainItems"]:
+            #Jos huoneesta on kerätty, käytä remainItemsia
+            availableItems = state["remainItems"][location["Name"]]
+        else:
+            #Muuten käytä oletus itemejä
+            availableItems = list(location["Items"])
 
-            #Jos huoneesta ei ole kerätty esineitä, luo uusi key remainItemsiin ja poista params
-            else:
-                state.remainItems[location["Name"]] = location["Items"]
-                state.remainItems["Items"].pop(params)
+        if params in availableItems:
+            state["inventory"].append(params)
+            availableItems.remove(params)
+            state["remainItems"][location["Name"]] = availableItems
             message = f"Keräät esineen {params}."
-
         else:
             message = f"Et löydä esinettä {params}."
 
@@ -211,10 +210,9 @@ def action(state, action, params):
 
     if action == "return":
         state["bWin"] = True
-        endGame()
 
     if action == "look":
-        pass
+        message = ""
 
     response = {
         "state": state,
@@ -223,9 +221,12 @@ def action(state, action, params):
     }
 
     if (state["bGameOver"] == True) or state["bWin"] == True:
-        endGame()
-    else:
-        return response
+
+        name, points, message = endGame(state)
+        response["message"] = message
+        response["gameEndInfo"] = {"name": name, "points": points, "won": state["bWin"]}
+
+    return response
 
 
 if __name__ == '__main__':
