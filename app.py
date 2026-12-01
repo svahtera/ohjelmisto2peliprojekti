@@ -151,7 +151,7 @@ def action():
                 for room in roomData:
                     if room["Name"] == params:
                         destination = room
-                        message = f"Siirryit paikkaan {params}"
+                        
                         break
 
                 #Ei avainta, suorita liike
@@ -163,6 +163,7 @@ def action():
                 #Suorita liike jos huoneen avain on käytetty.
                     if (location["ReqItem"] in usedItems):
                         state["location"] = destination["Name"]
+                        message = f"Siirryit paikkaan {params}"
                     else:
                         state["bGameOver"] = True
 
@@ -196,20 +197,25 @@ def action():
     if action == "use":
 
         #Onko esine huoneen vaatimuksissa
-        if location["ReqItem"] == params:
+        if location["ReqItem"] == params and params in state["inventory"]:
             state["inventory"].remove(params)
             state["usedItems"].append(params)
+            message = f'Käytät esineen {params}'
 
         #Käyttääkö pelaaja miekkaa peikkoa vastaan?
-        elif state["location"]["Name"] == "Syvä luola" and params == "Miekka":
+        elif state["location"] == "Syvä luola" and params == "Miekka" and params in state["inventory"]:
             state["inventory"].remove(params)
             state["usedItems"].append(params)
+            message = f"Käytät esineen {params}"
 
         else:
             message = f"Tämä ei ole oikea paikka esineelle {params}."
 
     if action == "return":
-        state["bWin"] = True
+        if view(state)["can_return"]:
+            state["bWin"] = True
+        else:
+            message = "Et voi palauttaa löytöjäsi täällä."
 
     if action == "look":
         message = ""
