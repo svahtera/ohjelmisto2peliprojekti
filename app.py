@@ -83,9 +83,11 @@ def leaderboard_page():
     return app.send_static_file("leaderboard.html")
 
 # Uusi peli
-@app.route("/api/game/new") # Pitää muuttaa app.post kun otetaan dataa sitten myöhemmin. ja pitää ottaa samalla tavalla request.get_json kun api/game/action
-def new_game(name="PLACEHOLDER", age=12, bones=False):
-
+@app.post("/api/game/new") # Pitää muuttaa app.post kun otetaan dataa sitten myöhemmin. ja pitää ottaa samalla tavalla request.get_json kun api/game/action
+def new_game():
+    request.get_json()
+    data = request.get_json()
+    name, age, bones = data["name"], data["age"], data["bones"]
     #Pelaajan tila alussa
     state = {
         "sName": name,
