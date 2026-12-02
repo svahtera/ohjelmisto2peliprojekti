@@ -7,8 +7,9 @@ body {
     background-color: var(--bg);
     margin: 0;
     color: white;
-    font-family: "Elsie Swash Caps", sans-serif;
+    font-family: "Elsie", serif;
     font-weight: 400;
+    font-style: normal;
 }
 
 header {
@@ -29,13 +30,43 @@ main {
 
 .container {
   display: flex;
-  gap: 20px;
-  max-width: 1200px;
+  flex: 1;
+  gap: 10px;
+  width: 100%;
+  max-width: 80%
 }
 
-.container div {
-  padding: 25px;
-  border: 1px solid var(--border);
+.locations {
+    flex: 0 0 20%;
+}
+
+.room-buttons, .items {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.main-functions {
+    flex: 1 1 0; min-width: 0;
+}
+
+.main-functions p, .main-functions h2 {
+    text-align: center;
+}
+
+.misc-info {
+    flex: 0 0 20%;
+}
+
+.container-item {
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 5px 15px;
+}
+
+@media (max-width: 800px) {
+  .container { flex-direction: column; gap: 5px; max-width: 85%;}
+  .locations, .misc-info { flex-basis: auto; }
 }
 
 input[type=text] {
@@ -60,11 +91,9 @@ button, a {
     border: 1px solid var(--border);
     border-radius: 3px;
     color: white;
-    margin-top: 5px;
-    font-family: "Elsie Swash Caps", sans-serif;
+    font-family: "Elsie", serif;
     font-weight: 400;
     font-size: large;
-    
 }
 
 .buttons {
