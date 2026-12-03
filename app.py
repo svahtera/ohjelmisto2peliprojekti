@@ -11,11 +11,18 @@ def view(state):
     location = state["location"]
     for room in roomData:
         if room["Name"] == location:
+            if room["Name"] in state["remainItems"]:
+                roomItems = state["remainItems"][room["Name"]]
+            else:
+                roomItems = list(room["Items"])
+
             view = {
                 "room": room["Name"],
                 "description": room["Desc"],
                 "hints": room.get("hints", []),
                 "points": score(state),
+                "dest": room["Dest"],
+                "roomItems": roomItems
             }
 
             if location == "Kartano":
