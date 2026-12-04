@@ -15,7 +15,7 @@
     },
     {
         "Name":"Suo",
-        "Desc":"Saastainen suo mäen juurella, joka kuhisee parveittain hirviömäisiä ötököitä. Luita pilkottaa märästä maasta. Suon toisella puolella sijaitsee suohon vajonnut maja.Polut johtavat torille ja alkemistin laboratoriolle.",
+        "Desc":"Saastainen suo mäen juurella, joka kuhisee parveittain hirviömäisiä ötököitä. Luita pilkottaa märästä maasta. Suon toisella puolella sijaitsee suohon vajonnut maja. Polut johtavat torille ja alkemistin laboratoriolle.",
         "Items":["Keppi"],
         "Dest":["Tori", "Alkemisti", "Maja", "Mäki"],
         "ReqItem":"Tulipommi",
@@ -24,9 +24,10 @@
     },
     {
         "Name":"Maja",
-        "Desc":"Ränsistynyt mökki on lähes kokonaan kadonnut suohon.",
+        "Desc":"Ränsistynyt mökki on lähes kokonaan kadonnut suohon. Ränsistyneen mökin lankkujen välistä kimaltaa kruunu.",
         "Items":["Kruunu"],
         "Dest":["Suo"],
+        "SuccDesc":"Ränsistynyt mökki on lähes kokonaan kadonnut suohon.",
         "ReqItem":"Tulipommi"
     },
     {
@@ -52,7 +53,7 @@
         "ReqItem":"Lyhty",
         "Dest":["Luola"],
         "FailDesc":"Käännät katseesi pois peikosta vain hetkeksi, ja päädyt hänen kitaan.",
-        "SuccDesc":"Peikko on päihitetty."
+        "SuccDesc":"Peikko on päihitetty. Peikon edellisiltä uhreilta on jäänyt valtiaan valtikka."
     },
     {
         "Name":"Kartano",

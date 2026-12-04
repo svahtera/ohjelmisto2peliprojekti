@@ -16,10 +16,20 @@ def view(state):
             else:
                 roomItems = list(room["Items"])
 
+            description = room["Desc"]
+            #eka katsotaan onko käyttäjä tappanut vihollisen syvässä luolassa, aseta description success description
+            if room["Name"] == "Syvä luola":
+                if "Miekka" in state["usedItems"]:
+                    description = room["SuccDesc"]
+            #muualla (suo) tarvitsee kattoo reqitem, mut syvän luolan logiikka on uniikki nii tätä ei voi käyttää sille myös, aseta description success description.
+            elif room["ReqItem"] != "" and room["ReqItem"] in state["usedItems"]:
+                    if "SuccDesc" in room:
+                        description = room["SuccDesc"]
+
             view = {
                 "room": room["Name"],
-                "description": room["Desc"],
-                "hints": room.get("hints", []),
+                "description": description,
+                "hints": room.get("Hints", []), # Ei ikinä palauta mitään, koska ei ole tämmöistä roomdat.json:issa, mutta voidaan jättää tähän jos halutaan lisätä joskus
                 "points": score(state),
                 "dest": room["Dest"],
                 "roomItems": roomItems
@@ -138,14 +148,18 @@ def new_game():
 def action():
     data = request.get_json()
     state, action, params = data["state"], data["action"], data.get("params", None)
+
+    # Varmista että peli ei ole ohi tai voitettu, jos on niin pelaaja ei voi tehdä mitään actioneita (muuta kun look) ja palvelin palauttaa http 400 virheilmoitusviestin kanssa
+    if (state["bGameOver"] or state["bWin"]) and action != "look":
+        return {"error": "Peli on jo päättynyt."}, 400
+
     #Pelaajan sijainti
     for room in roomData:
         if room["Name"] == state["location"]:
             location = room
             break
 
-    #Placeholder teksti
-    message = "Tässä ei ole vielä mitään"
+    message = ""
 
     if action == "move":
         usedItems = state["usedItems"]
@@ -160,32 +174,21 @@ def action():
                 for room in roomData:
                     if room["Name"] == params:
                         destination = room
-                        
                         break
 
-                #Ei avainta, suorita liike
-                if location["ReqItem"] == "":
-                    state["location"] = destination["Name"]
+                #jos käyttäjä koittaa lähteä syvästä luolasta se kuolee jos ei ole käyttänyt miekkaa
+                if location["Name"] == "Syvä luola" and "Miekka" not in usedItems:
+                    state["bGameOver"] = True
 
-                #Huoneella on avain, ei peikon huone
-                elif (location["Name"] != "Syvä luola"):
-                #Suorita liike jos huoneen avain on käytetty.
-                    if (location["ReqItem"] in usedItems):
-                        state["location"] = destination["Name"]
-                        message = f"Siirryit paikkaan {params}"
-                    else:
-                        state["bGameOver"] = True
-
+                #muut tilanteet (suo)
+                elif location["ReqItem"] != "" and location["ReqItem"] == destination["ReqItem"] and location["ReqItem"] not in usedItems:
+                    state["bGameOver"] = True
                 else:
-                    #Syvästä luolasta ei voi poistua ennen kun on voittanut peikon
-                    if "Miekka" not in usedItems:
-                        state["bGameOver"] = True
-                    else:
-                        state["location"] = destination["Name"]
-
+                    # Aseta muuten location destinationiksi ja anna käyttäjälle viesti et siirtyi
+                    state["location"] = destination["Name"]
+                    message = f"Siirryit paikkaan {params}"
             else:
-                # Tälle ei ei ole tarvetta jos liike tehdään painikkeilla
-                message = f"Et löydä paikkaa {params}."
+                message = f"Virhe, en tiedä miten sait tämän virheilmoituksen, paikkaa {params} ei ole olemassa."
 
     if action == "take":
         if location["Name"] in state["remainItems"]:
