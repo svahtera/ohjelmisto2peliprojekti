@@ -5,16 +5,6 @@ Current status compared directly against `app.py`, `roomdat.json`, `peliprojekti
 ---
 
 ## 1. Backend TODOs (`app.py` & `roomdat.json`)
-### Remaining: Game Mechanics, `view`, & `roomdat.json
-- [ ] **Fix treasure hints & `Maja` / `Syvä luola` text (`app.py` line 32 & `roomdat.json` lines 26–32, 56):**
-  - In `roomdat.json`, `"Kruunu"` was placed in `Maja["Desc"]` and `"Maja"` was given a `SuccDesc` without `"Kruunu"`. Because `"Tulipommi"` is already in `usedItems` before entering `Maja`, `view(state)` will **always** show `Maja["SuccDesc"]` and never `Maja["Desc"]`.
-  - Similarly, `Syvä luola["SuccDesc"]` mentions `"Valtikka"` even after the player picks it up.
-  - **Recommended fix:** Generate `hints` dynamically in `view(state)` when `"Kruunu"` or `"Valtikka"` is still in `roomItems` (matching `peliprojekti.py` lines 269–272), and keep `Desc`/`SuccDesc` purely about the room itself.
-- [ ] **Normalize player input (`app.py` `move`, `take`, `use`):**
-  - Compare with `" ".join(val.split()).casefold()` and store canonical names from `roomdat.json` (only needed if users can type text; harmless either way).
-- [ ] **Decide final scoring rule for `POST /api/score`:**
-  - `app.py` does not double the score on win and uses `>= 30` / `>= 15` (same difficulty as `peliprojekti.py`'s `iScore * 2` with `>= 60` / `>= 30`). Keep both `endGame` and `POST /api/score` using the same rule.
-
 ### Remaining: Leaderboard & Cleanup
 - [ ] **Create `leaderboard.json`** starting as `[]` outside `static/`.
 - [ ] **Implement `GET /api/leaderboard`** to return the stored leaderboard list.
