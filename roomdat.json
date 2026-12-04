@@ -15,18 +15,19 @@
     },
     {
         "Name":"Suo",
-        "Desc":"Saastainen suo mäen juurella, joka kuhisee parveittain hirviömäisiä ötököitä. Luita pilkottaa märästä maasta. Suon toisella puolella sijaitsee suohon vajonnut maja.Polut johtavat torille ja alkemistin laboratoriolle.",
+        "Desc":"Saastainen suo mäen juurella, joka kuhisee parveittain hirviömäisiä ötököitä. Luita pilkottaa märästä maasta. Suon toisella puolella sijaitsee suohon vajonnut maja. Polut johtavat torille ja alkemistin laboratoriolle.",
         "Items":["Keppi"],
         "Dest":["Tori", "Alkemisti", "Maja", "Mäki"],
         "ReqItem":"Tulipommi",
         "FailDesc":"Korvia vihlova surina ympäröi sinut kun kuljet pidemmälle suota. Parvi koiran kokoisia hyttysiä saartaa sinut ja imevät sinut kuivaksi. Olet nyt uusin suolle jääneistä.",
-        "SuccDesc":"Suon haju ei ole tulipommisi jäljiltä mielyttävämpi, mutta ötökät vaikenevat. Luita pilkottaa märästä maasta. Suon toisella puolella sijaitsee suohon vajonnut maja."
+        "SuccDesc":"Suon haju ei ole tulipommisi jäljiltä miellyttävämpi, mutta ötökät vaikenevat. Luita pilkottaa märästä maasta. Suon toisella puolella sijaitsee suohon vajonnut maja."
     },
     {
         "Name":"Maja",
-        "Desc":"Ränsistynyt mökki on lähes kokonaan kadonnut suohon.",
+        "Desc":"Ränsistynyt mökki on lähes kokonaan kadonnut suohon. Ränsistyneen mökin lankkujen välistä kimaltaa kruunu.",
         "Items":["Kruunu"],
         "Dest":["Suo"],
+        "SuccDesc":"Ränsistynyt mökki on lähes kokonaan kadonnut suohon.",
         "ReqItem":"Tulipommi"
     },
     {
