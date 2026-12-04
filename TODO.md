@@ -5,22 +5,8 @@ Current status compared directly against `app.py`, `roomdat.json`, `peliprojekti
 ---
 
 ## 1. Backend TODOs (`app.py` & `roomdat.json`)
-
-### Remaining: Validation & Crash Prevention (High Priority)
-- [ ] **Add `validate_new_game(data)` for `POST /api/game/new` (`app.py` lines 103–107):**
-  - Remove the duplicate `request.get_json()` on line 105.
-  - Check JSON body is a dict; otherwise return `{"error": "..."}, 400`.
-  - Validate `name` (non-empty `str` after `.strip()`), `age` (`type(age) is int` and `age >= 12`), and `bones` (`type(bones) is bool`).
-- [ ] **Add `validate_state(state)` for `POST /api/game/action` (and future `/api/score`):**
-  - Check all required keys (`sName`, `iAge`, `bBones`, `location`, `inventory`, `usedItems`, `remainItems`, `bGameOver`, `bWin`) exist with valid types.
-  - Check `state["location"]` exists in `roomdat.json` (currently crashes with `UnboundLocalError` if missing).
-  - Validate `action` name and `remainItems` structure; return `400` with `{"error": "..."}` on invalid input (needed to detect corrupted saves on load).
-
-### Remaining: Game Mechanics, `view`, & `roomdat.json`
-- [ ] **Fix `new_game()` initial `view` (`app.py` lines 128–143):**
-  - Replace the manually built `view` dict with `view(state)` so `"dest"` and `"roomItems"` are included on game start.
+### Remaining: Game Mechanics, `view`, & `roomdat.json
 - [ ] **Fix treasure hints & `Maja` / `Syvä luola` text (`app.py` line 32 & `roomdat.json` lines 26–32, 56):**
-  - `view(state)` currently reads `room.get("Hints", [])`, which doesn't exist in `roomdat.json`.
   - In `roomdat.json`, `"Kruunu"` was placed in `Maja["Desc"]` and `"Maja"` was given a `SuccDesc` without `"Kruunu"`. Because `"Tulipommi"` is already in `usedItems` before entering `Maja`, `view(state)` will **always** show `Maja["SuccDesc"]` and never `Maja["Desc"]`.
   - Similarly, `Syvä luola["SuccDesc"]` mentions `"Valtikka"` even after the player picks it up.
   - **Recommended fix:** Generate `hints` dynamically in `view(state)` when `"Kruunu"` or `"Valtikka"` is still in `roomItems` (matching `peliprojekti.py` lines 269–272), and keep `Desc`/`SuccDesc` purely about the room itself.

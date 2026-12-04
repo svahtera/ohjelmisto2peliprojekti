@@ -85,6 +85,18 @@ def endGame(state):
 
     return name, points, message
 
+def validate_new_game(data):
+    if isinstance(data, dict):
+        if data["name"].strip() == "":
+            return False
+        
+        if int(data["age"]) < 12:
+            return False
+        
+        return True
+    else:
+        return False
+
 app = Flask(__name__)
 
 @app.route("/")
@@ -102,9 +114,10 @@ def leaderboard_page():
 # Uusi peli
 @app.post("/api/game/new") # Pitää muuttaa app.post kun otetaan dataa sitten myöhemmin. ja pitää ottaa samalla tavalla request.get_json kun api/game/action
 def new_game():
-    request.get_json()
     data = request.get_json()
-    name, age, bones = data["name"], data["age"], data["bones"]
+    if validate_new_game(data) == False:
+        return {"error": "Invalid data"}, 400
+    name, age, bones = data["name"].strip(), int(data["age"]), data["bones"]
     #Pelaajan tila alussa
     state = {
         "sName": name,
@@ -124,22 +137,12 @@ def new_game():
     #Introteksti
     message = "Kreivi Hammark järjestää läänissään kilpailun, jossa on tavoitteena löytää häneen maalleen kadoitettuja aarteita. Palkkioksi hän tarjoaa talojaan, jos löytösi ovat riittävän vakuuttavia. Tutki Hammarkin maita, käytä löytämiäsi esineitä välttämään vaaroja.\nTorin kupeessa on hänen kartanonsa, johon voit palauttaa mitä löydät, kun uskot olevasi valmis."
 
-    #Näkymä
-    for room in roomData:
-        if room["Name"] == "Tori":
-            view = {
-                "room": room["Name"],
-                "description": room["Desc"],
-                "hints": [],
-                "points": 0,
-                "can_return": False
-            }
-            break
+    
 
     response = {
         "state": state,
         "message": message,
-        "view": view
+        "view": view(state)
     }
 
     return response
