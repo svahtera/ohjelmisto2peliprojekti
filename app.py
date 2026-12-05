@@ -1,5 +1,5 @@
 from flask import Flask, request
-import os, json
+import os, json, datetime
 
 #Huonedata
 dataPath = os.path.join(os.path.dirname(__file__), "roomdat.json")
@@ -30,7 +30,7 @@ def view(state):
                 "room": room["Name"],
                 "description": description,
                 "hints": room.get("Hints", []), # Ei ikinä palauta mitään, koska ei ole tämmöistä roomdat.json:issa, mutta voidaan jättää tähän jos halutaan lisätä joskus
-                "points": score(state),
+                "points": currentScore(state),
                 "dest": room["Dest"],
                 "roomItems": roomItems
             }
@@ -44,7 +44,7 @@ def view(state):
     return None
 
 #Pisteytys
-def score(state):
+def currentScore(state):
     score = 0
     for i in state["inventory"]:
         score += 1
@@ -58,7 +58,7 @@ def score(state):
 #Päätös
 def endGame(state):
     name = state["sName"]
-    points = score(state)
+    points = currentScore(state)
     message = ""
                         
     #määritellään voittaako vai häviääkö pelaaja
@@ -248,6 +248,55 @@ def action():
         response["gameEndInfo"] = {"name": name, "points": points, "won": state["bWin"]}
 
     return response
+
+@app.post("/api/game/score")
+def score():
+    data = request.get_json()
+    state = data["state"]
+    if state["bWin"] != True:
+        return {"error": "Peli on vielä käynnissä, et voi lähettää pisteitäsi top 10 leaderboardiin."}, 400
+
+    #Päiväys muodossa DD.MM.YYY
+    date = datetime.datetime.now()
+    date = str(date.strftime("%d") + "." + date.strftime("%m") + "." + date.strftime("%Y"))
+
+    #Data uudelle riville
+    newEntry = {
+        "name": state["sName"],
+        "score": currentScore(state),
+        "date": date
+    }
+
+    #Leaderboard jsonista
+    #Väliaikainen sijainti projektin juuressa
+    leaderboardPath = os.path.join(os.path.dirname(__file__), "leaderboard.json")
+    leaderboard = []
+    if os.path.exists(leaderboardPath) and os.path.getsize(leaderboardPath) > 0:
+        with open(leaderboardPath, "r", encoding='utf-8') as dataRead:
+            leaderboard = json.load(dataRead)
+
+    #Rakennetaan uusi leaderboard vanhasta yksi kerrallaan, uusi rivi lisätään jos pisteet ovat suurempia
+    newLeaderboard = []
+    entryAdded = False
+
+    for entry in leaderboard:
+        if len(newLeaderboard) < 10:
+            #lisää uusi score taulukkoon jos isompi kun nykyisen taulukon yksi score
+            if entryAdded == False and newEntry["score"] > entry["score"]:
+                newLeaderboard.append(newEntry)
+                entryAdded = True
+            #tarkista mahtuuko vielä vanha score uuteen taulukkoon
+            if len(newLeaderboard) < 10:
+                newLeaderboard.append(entry)
+
+    if entryAdded == False and len(newLeaderboard) < 10:
+        newLeaderboard.append(newEntry)
+
+    #Ylikirjoitetaan vanha leaderboard
+    with open(leaderboardPath, "w", encoding='utf-8') as dataWrite:
+        json.dump(newLeaderboard, dataWrite)
+
+    return newLeaderboard
 
 
 if __name__ == '__main__':

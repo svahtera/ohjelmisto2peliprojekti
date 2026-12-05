@@ -6,10 +6,10 @@ Current status compared directly against `app.py`, `roomdat.json`, `peliprojekti
 
 ## 1. Backend TODOs (`app.py` & `roomdat.json`)
 ### Remaining: Leaderboard & Cleanup
-- [ ] **Create `leaderboard.json`** starting as `[]` outside `static/`.
+- [x] **Create `leaderboard.json`** starting as `[]` outside `static/`.
 - [ ] **Implement `GET /api/leaderboard`** to return the stored leaderboard list.
-- [ ] **Implement `POST /api/score`:**
-  - Validate `state`, require `bWin == True`, recompute score server-side, append entry, sort descending, keep top 10, write with a `threading.Lock`, and return the updated list.
+- [x] **Implement `POST /api/score`:**
+  - ´Require `bWin == True`, recompute score server-side, append entry, sort descending, keep top 10.
 - [ ] **Clean up `peliprojekti.py`** once all rules are verified in `app.py` (keep `requirements.txt` updated if adding `pytest`).
 
 ---
