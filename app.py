@@ -253,6 +253,8 @@ def action():
 def score():
     data = request.get_json()
     state = data["state"]
+    if state["bWin"] != True:
+        return {"error": "Peli on vielä käynnissä, et voi lähettää pisteitäsi top 10 leaderboardiin."}, 400
 
     #Päiväys muodossa DD.MM.YYY
     date = datetime.datetime.now()
