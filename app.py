@@ -250,8 +250,9 @@ def action():
     return response
 
 @app.post("/api/game/score")
-def score(state):
-    newLeaderboard = {}
+def score():
+    data = request.get_json()
+    state = data["state"]
 
     #Päiväys muodossa DD.MM.YYY
     date = datetime.datetime.now()
@@ -267,29 +268,33 @@ def score(state):
     #Leaderboard jsonista
     #Väliaikainen sijainti projektin juuressa
     leaderboardPath = os.path.join(os.path.dirname(__file__), "leaderboard.json")
-    if os.path.exists(leaderboardPath):
+    leaderboard = []
+    if os.path.exists(leaderboardPath) and os.path.getsize(leaderboardPath) > 0:
         with open(leaderboardPath, "r", encoding='utf-8') as dataRead:
             leaderboard = json.load(dataRead)
 
-        index = 0
-        entryAdded = False
-        
-        #Rakennetaan uusi leaderboard vanhasta yksi kerrallaan, uusi rivi lisätään jos pisteet ovat suurempia
-        for entry in leaderboard:
-            if index < 10:
-                if entryAdded == False and (newEntry["score"] > entry["score"]):
-                   newLeaderboard.update(newEntry)
-                   entryAdded = True
-                else:
-                    newLeaderboard.update(entry)
+    #Rakennetaan uusi leaderboard vanhasta yksi kerrallaan, uusi rivi lisätään jos pisteet ovat suurempia
+    newLeaderboard = []
+    entryAdded = False
 
-    else:
-        #Jos leaderboard on tyhjä, uusi rivi lisätään
-        newLeaderboard.update(newEntry)
+    for entry in leaderboard:
+        if len(newLeaderboard) < 10:
+            #lisää uusi score taulukkoon jos isompi kun nykyisen taulukon yksi score
+            if entryAdded == False and newEntry["score"] > entry["score"]:
+                newLeaderboard.append(newEntry)
+                entryAdded = True
+            #tarkista mahtuuko vielä vanha score uuteen taulukkoon
+            if len(newLeaderboard) < 10:
+                newLeaderboard.append(entry)
+
+    if entryAdded == False and len(newLeaderboard) < 10:
+        newLeaderboard.append(newEntry)
 
     #Ylikirjoitetaan vanha leaderboard
     with open(leaderboardPath, "w", encoding='utf-8') as dataWrite:
-        dataWrite.write(newLeaderboard)
+        json.dump(newLeaderboard, dataWrite)
+
+    return newLeaderboard
 
 
 if __name__ == '__main__':
