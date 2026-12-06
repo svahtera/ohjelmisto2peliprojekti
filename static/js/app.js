@@ -85,10 +85,33 @@ startForm.addEventListener("submit", async function (evt) {
         location.href="/peli.html";
     } catch (error) {
      // virhe
-     errorMessage.textContent = error.message;
+     errorMessage.innerText = error.message;
 
     }
 
+});
+// tiedoston valinta (jatka tallennuksesta)
+const fileSelector = document.querySelector("#fileSelector");
+// kun tiedosto valitaan
+fileSelector.addEventListener("change", async function (evt) {
+    // valittu tiedosto
+    const file = fileSelector.files[0];
+    // luetaan tiedosto
+    const text = await file.text();
+    try {
+        // tekstistä objektiksi
+        const state = JSON.parse(text);
+        // tarkistetaan että tallennuksessa on nämä
+        if (state.sName === undefined || state.location === undefined || state.inventory === undefined) {
+            throw new Error("puuttuu avaimia");
+        }
+        // tallennus ok
+        saveState(state);
+        location.href = "/peli.html";
+    } catch (error) {
+        // rikkinäinen tiedosto
+        errorMessage.innerText = "Virheellinen tallennus";
+    }
 });
 }
 // plein state
@@ -113,8 +136,15 @@ async function doAction(action, params) {
         // päivittää sivun
         renderGame(data);
     } catch (error) {
+        // jos look ei toimi niin tallennus on rikki, poistetaan se
+        if (action === "look") {
+            alert("Virheellinen tallennus");
+            clearState();
+            location.href = "/";
+            return;
+        }
         //virhe näkyviin
-        document.querySelector("#message").textContent = error.message;
+        document.querySelector("#message").innerText = error.message;
     }
     // napit takaisin päälle
     setButtonsDisabled(false);
@@ -134,12 +164,12 @@ function renderGame(data) {
     const view = data.view;
 
     // huoneen tiedot
-    document.querySelector("#roomName").textContent = view.room;
-    document.querySelector("#roomDescription").textContent = view.description;
-    document.querySelector("#points").textContent = "Pelaajan pisteet: " + view.points;
+    document.querySelector("#roomName").innerText = view.room;
+    document.querySelector("#roomDescription").innerText = view.description;
+    document.querySelector("#points").innerText = "Pelaajan pisteet: " + view.points;
 
     // viesti (vanha pois)
-    document.querySelector("#message").textContent = data.message;
+    document.querySelector("#message").innerText = data.message;
 
     // paikat napeiksi
     const destButtons = document.querySelector("#destButtons");
@@ -218,6 +248,22 @@ function showEnd(data) {
   });
   endPanel.appendChild(againButton);
 }
+// tallentaa pelin tiedostoon
+function saveToFile() {
+    // peli tekstiksi
+    const text = JSON.stringify(gameState);
+    // tehdään tiedosto
+    const file = new Blob([text], { type: "application/json" });
+    // osoite tiedostolle
+    const url = URL.createObjectURL(file);
+    // linkki joka lataa tiedoston
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "hammark-tallennus.json";
+    link.click();
+    // poistetaan osoite
+    URL.revokeObjectURL(url);
+}
 // peli koodi
 async function gamePage() {
 gameState = loadState();
@@ -232,19 +278,61 @@ document.querySelector("#endPanel").hidden = true;
 document.querySelector("#returnButton").addEventListener("click", function(evt) {
     doAction("return", null);
 });
+// tallenna nappi
+document.querySelector("#saveButton").addEventListener("click", function(evt) {
+    saveToFile();
+});
 // hateaan huone servulta
 await doAction("look", null);
 // alku tarina näkyy vaan ekal kerral
 const intro = localStorage.getItem("introMessage");
 if (intro !== null) {
-    document.querySelector("#message").textContent = intro;
+    document.querySelector("#message").innerText = intro;
     localStorage.removeItem("introMessage");
     
 }
 }
 //  leaderboard koodi
 async function leaderboardPage() {
+    try {
+        // haetaan lista
+        const list = await getLeaderboard();
 
+        // jos lista on tyhjä
+        if (list.length === 0) {
+            const row = document.createElement("tr");
+            const cell = document.createElement("td");
+            cell.innerText = "Ei vielä tuloksia";
+            row.appendChild(cell);
+            leaderboardBody.appendChild(row);
+        }
+
+        // rivi jokaiselle pelaajalle
+        list.forEach(entry => {
+            const row = document.createElement("tr");
+
+            const nameCell = document.createElement("td");
+            nameCell.innerText = entry.name;
+            row.appendChild(nameCell);
+
+            const scoreCell = document.createElement("td");
+            scoreCell.innerText = entry.score;
+            row.appendChild(scoreCell);
+
+            const dateCell = document.createElement("td");
+            dateCell.innerText = entry.date;
+            row.appendChild(dateCell);
+
+            leaderboardBody.appendChild(row);
+        });
+    } catch (error) {
+        // jos serveri ei vastaa niin näytetään virhe taulukossa
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+        cell.innerText = error.message;
+        row.appendChild(cell);
+        leaderboardBody.appendChild(row);
+    }
 }
 
 // katotaan millä sivulla ollaan (pidä lopussa)
