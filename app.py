@@ -1,4 +1,4 @@
-from flask import Flask, request
+from flask import Flask, request, jsonify, abort
 import os, json, datetime
 
 #Huonedata
@@ -298,6 +298,18 @@ def score():
 
     return newLeaderboard
 
+@app.get("/api/leaderboard")
+def leaderboard():
+    leaderboard_file_path = os.path.join(app.root_path, "leaderboard.json") #asseta leaderboard file path variableen
+
+    #katso jos tiedosto olemassa
+    if not os.path.exists(leaderboard_file_path):
+        abort(404, description="Leaderboard tiedostoa ei löytynyt palvelimelta.")
+    #lue leaderboard.json ja aseta response variableen sen data
+    with open(leaderboard_file_path, "r", encoding="utf-8") as leaderboard:
+        response = json.load(leaderboard)
+    #palauta json response jsonifyn kautta, saa helposti mime type application json näin
+    return jsonify(response)
 
 if __name__ == '__main__':
     app.run(use_reloader=True, host='127.0.0.1', port=3000)
