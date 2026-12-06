@@ -64,8 +64,6 @@ function clearState() {
 
 //index koodi
 function startPage() {
-// virhe viesti
-const errorMessage = document.querySelector("#errorMessage");
 // kun painetaan aloita peli
 startForm.addEventListener("submit", async function (evt) {
     //ettei sivu lataudu uudestaan
@@ -85,10 +83,8 @@ startForm.addEventListener("submit", async function (evt) {
         location.href="/peli.html";
     } catch (error) {
      // virhe
-     errorMessage.innerText = error.message;
-
+     console.log(error.message)
     }
-
 });
 // tiedoston valinta (jatka tallennuksesta)
 const fileSelector = document.querySelector("#fileSelector");
@@ -144,7 +140,7 @@ async function doAction(action, params) {
             return;
         }
         //virhe näkyviin
-        document.querySelector("#message").innerText = error.message;
+        console.log(error.message);
     }
     // napit takaisin päälle
     setButtonsDisabled(false);
