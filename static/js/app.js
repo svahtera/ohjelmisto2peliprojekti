@@ -102,6 +102,8 @@ function setButtonsDisabled(value) {
 }
 // lähettää actionin tallentaa  ja päivittää sivun
 async function doAction(action, params) {
+    // napit pois päältä kun odotetaan
+    setButtonsDisabled(true);
     try {
         //lähettää actionin
         const data = await sendAction(gameState, action, params);
@@ -114,6 +116,8 @@ async function doAction(action, params) {
         //virhe näkyviin
         document.querySelector("#message").textContent = error.message;
     }
+    // napit takaisin päälle
+    setButtonsDisabled(false);
 }
 // tekee napin  joka lähettää  actionin
 function makeButton(box,text,action,params) {
