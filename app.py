@@ -97,6 +97,11 @@ def validate_new_game(data):
     else:
         return False
 
+def get_leaderboard_path():
+    path = os.path.join(os.path.dirname(__file__), "data", "leaderboard.json")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    return path
+
 app = Flask(__name__)
 
 @app.route("/")
@@ -268,8 +273,7 @@ def score():
     }
 
     #Leaderboard jsonista
-    #Väliaikainen sijainti projektin juuressa
-    leaderboardPath = os.path.join(os.path.dirname(__file__), "leaderboard.json")
+    leaderboardPath = get_leaderboard_path()
     leaderboard = []
     if os.path.exists(leaderboardPath) and os.path.getsize(leaderboardPath) > 0:
         with open(leaderboardPath, "r", encoding='utf-8') as dataRead:
@@ -300,11 +304,11 @@ def score():
 
 @app.get("/api/leaderboard")
 def leaderboard():
-    leaderboard_file_path = os.path.join(app.root_path, "leaderboard.json") #asseta leaderboard file path variableen
+    leaderboard_file_path = get_leaderboard_path()
 
-    #katso jos tiedosto olemassa
-    if not os.path.exists(leaderboard_file_path):
-        abort(404, description="Leaderboard tiedostoa ei löytynyt palvelimelta.")
+    #katso jos tiedosto olemassa tai tyhjä
+    if not os.path.exists(leaderboard_file_path) or os.path.getsize(leaderboard_file_path) == 0:
+        return jsonify([])
     #lue leaderboard.json ja aseta response variableen sen data
     with open(leaderboard_file_path, "r", encoding="utf-8") as leaderboard:
         response = json.load(leaderboard)
@@ -312,4 +316,4 @@ def leaderboard():
     return jsonify(response)
 
 if __name__ == '__main__':
-    app.run(use_reloader=True, host='127.0.0.1', port=3000)
+    app.run(debug=False, host='127.0.0.1', port=3000)

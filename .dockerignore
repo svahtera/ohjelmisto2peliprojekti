@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.git/
+.pytest_cache/
+data/
+save/
+leaderboard.json
+VANHAprojekti.py
+TODO.md
+plan.md
