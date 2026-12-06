@@ -60,3 +60,108 @@ function loadState() {
 function clearState() {
     localStorage.removeItem("gameState");
 }
+
+
+//index koodi
+function startPage() {
+// virhe viesti
+const errorMessage = document.querySelector("#errorMessage");
+// kun painetaan aloita peli
+startForm.addEventListener("submit", async function (evt) {
+    //ettei sivu lataudu uudestaan
+    evt.preventDefault();
+    // lomakkeen tiedot
+    const name = document.querySelector("#name").value;
+    const age = document.querySelector("#age").value;
+    const bones = document.querySelector("#playerBonesCheckbox").checked;
+    try {
+        //uusi peli servult
+        const data = await newGame(name, age, bones);
+        //tallennetaa peli
+        saveState(data.state);
+        //alkutarina
+        localStorage.setItem("introMessage", data.message);
+        //pelisivulle
+        location.href="/peli.html";
+    } catch (error) {
+     // virhe
+     errorMessage.innerText = error.message;
+
+    }
+
+});
+}
+// plein state
+let gameState = null;
+// lähettää actionin tallentaa  ja päivittää sivun
+async function doAction(action, params) {
+    try {
+        //lähettää actionin
+        const data = await sendAction(gameState, action, params);
+        // uusi state
+        gameState = data.state;
+        saveState(gameState);
+        // päivittää sivun
+        renderGame(data);
+    } catch (error) {
+        //virhe näkyviin
+        document.querySelector("#message").innerText = error.message;
+    }
+}
+
+// näyttää pelin sivulla
+function renderGame(data) {
+    const view = data.view;
+
+    // huoneen tiedot
+    document.querySelector("#roomName").innerText = view.room;
+    document.querySelector("#roomDescription").innerText = view.description;
+    document.querySelector("#points").innerText = "Pisteet: " + view.points;
+
+    // viesti (vanha pois)
+    document.querySelector("#message").innerText = data.message;
+
+    // (sessiot 5, 6, 7 tähän)
+}
+// peli koodi
+async function gamePage() {
+gameState = loadState();
+// jos ei oo pelii nii takas alkuu
+if (gameState === null) {
+    location.href ="/";
+    return;
+}
+// hateaan huone servulta
+await doAction("look", null);
+// alku tarina näkyy vaan ekal kerral
+const intro = localStorage.getItem("introMessage");
+if (intro !== null) {
+    document.querySelector("#message").innerText = intro;
+    localStorage.removeItem("introMessage");
+    
+}
+}
+//  leaderboard koodi
+async function leaderboardPage() {
+
+}
+
+// katotaan millä sivulla ollaan (pidä lopussa)
+
+// nämä löytyy vaan omalta sivulta, muuten null
+const startForm = document.querySelector("#newGameForm form");
+const roomName = document.querySelector("#roomName");
+const leaderboardBody = document.querySelector("#leaderboardBody");
+
+// ajetaan vaan sen sivun koodi
+if (startForm !== null) {
+  startPage();
+}
+if (roomName !== null) {
+  gamePage();
+}
+if (leaderboardBody !== null) {
+  leaderboardPage();
+}
+
+
