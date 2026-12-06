@@ -20,9 +20,9 @@ Peli ei kerää tietä käyttäjän sukupuolesta, tai muuta tunnistettavaa infor
 
 ### Tiimin jäsenet
 Samuli Vahtera: Backend
-Nikolaos Gavras: Frontend
+Nikolaos Gavras: Frontend, backend, JS, CSS, kaikki alueet
 Alex Avdejev: Leaderboard
-Jonatan
+Jonatan: JS Integration backend ja frontend
 
 
 ### Frontend
