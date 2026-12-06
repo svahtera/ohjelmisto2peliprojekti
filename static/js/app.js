@@ -164,6 +164,59 @@ function renderGame(data) {
 
     // palauta nappi  vain kartanossa
     document.querySelector("#returnButton").hidden = !view.can_return;
+
+    //jos peli loppu nii näytetään loppupaneeli
+    if (data.gameEndInfo !== undefined) {
+        showEnd(data);
+    }
+}
+// pelin loppu
+function showEnd(data) {
+  // pelinapit pois
+  document.querySelector("#destButtons").innerText = "";
+  document.querySelector("#roomItems").innerText = "";
+  document.querySelector("#inventory").innerText = "";
+  document.querySelector("#returnButton").hidden = true;
+
+  // loppupaneeli näkyviin
+  const endPanel = document.querySelector("#endPanel");
+  endPanel.innerText = "";
+  endPanel.hidden = false;
+
+  // loppuviesti
+  const endText = document.createElement("p");
+  endText.innerText = data.message;
+  endPanel.appendChild(endText);
+
+   // jos voitit niin lähetä pisteet nappi
+  if (data.gameEndInfo.won === true) {
+    const scoreButton = document.createElement("button");
+    scoreButton.innerText = "Lähetä pisteet";
+    scoreButton.addEventListener("click", async function (evt) {
+      // ettei voi klikata kahdesti
+      scoreButton.disabled = true;
+      try {
+        // lähetetään pisteet ja mennään leaderboardiin
+        await submitScore(gameState);
+        clearState();
+        location.href = "/leaderboard.html";
+      } catch (error) {
+        // jos ei onnistunut
+        endText.innerText = error.message;
+        scoreButton.disabled = false;
+      }
+    });
+    endPanel.appendChild(scoreButton);
+  }
+
+  // pelaa uudelleen nappi, poistaa pelin ja menee alkuun
+  const againButton = document.createElement("button");
+  againButton.innerText = "Pelaa uudelleen";
+  againButton.addEventListener("click", function (evt) {
+    clearState();
+    location.href = "/";
+  });
+  endPanel.appendChild(againButton);
 }
 // peli koodi
 async function gamePage() {
@@ -173,6 +226,8 @@ if (gameState === null) {
     location.href ="/";
     return;
 }
+//loppupaneeli piilon alussa
+document.querySelector("#endPanel").hidden = true;
 //palauta napin klikkaus
 document.querySelector("#returnButton").addEventListener("click", function(evt) {
     doAction("return", null);
