@@ -85,7 +85,7 @@ startForm.addEventListener("submit", async function (evt) {
         location.href="/peli.html";
     } catch (error) {
      // virhe
-     errorMessage.innerText = error.message;
+     errorMessage.textContent = error.message;
 
     }
 
@@ -105,7 +105,7 @@ async function doAction(action, params) {
         renderGame(data);
     } catch (error) {
         //virhe näkyviin
-        document.querySelector("#message").innerText = error.message;
+        document.querySelector("#message").textContent = error.message;
     }
 }
 
@@ -114,12 +114,12 @@ function renderGame(data) {
     const view = data.view;
 
     // huoneen tiedot
-    document.querySelector("#roomName").innerText = view.room;
-    document.querySelector("#roomDescription").innerText = view.description;
-    document.querySelector("#points").innerText = "Pisteet: " + view.points;
+    document.querySelector("#roomName").textContent = view.room;
+    document.querySelector("#roomDescription").textContent = view.description;
+    document.querySelector("#points").textContent = "Pelaajan pisteet: " + view.points;
 
     // viesti (vanha pois)
-    document.querySelector("#message").innerText = data.message;
+    document.querySelector("#message").textContent = data.message;
 
     // (sessiot 5, 6, 7 tähän)
 }
@@ -136,7 +136,7 @@ await doAction("look", null);
 // alku tarina näkyy vaan ekal kerral
 const intro = localStorage.getItem("introMessage");
 if (intro !== null) {
-    document.querySelector("#message").innerText = intro;
+    document.querySelector("#message").textContent = intro;
     localStorage.removeItem("introMessage");
     
 }
