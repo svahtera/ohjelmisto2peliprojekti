@@ -93,6 +93,13 @@ startForm.addEventListener("submit", async function (evt) {
 }
 // plein state
 let gameState = null;
+//napit pois tai päälle
+function setButtonsDisabled(value) {
+    const buttons = document.querySelectorAll("main button");
+    buttons.forEach(button => {
+        button.disabled = value;
+    });
+}
 // lähettää actionin tallentaa  ja päivittää sivun
 async function doAction(action, params) {
     try {
@@ -108,7 +115,16 @@ async function doAction(action, params) {
         document.querySelector("#message").textContent = error.message;
     }
 }
-
+// tekee napin  joka lähettää  actionin
+function makeButton(box,text,action,params) {
+    const button = document.createElement("button");
+    button.innerText = text;
+    button.addEventListener("click", function(evt) {
+        doAction(action, params);
+    
+    });
+    box.appendChild(button);
+}
 // näyttää pelin sivulla
 function renderGame(data) {
     const view = data.view;
@@ -121,7 +137,29 @@ function renderGame(data) {
     // viesti (vanha pois)
     document.querySelector("#message").textContent = data.message;
 
-    // (sessiot 5, 6, 7 tähän)
+    // paikat napeiksi
+    const destButtons = document.querySelector("#destButtons");
+    destButtons.innerText = "";
+    view.dest.forEach(place => {
+        makeButton(destButtons, place, "move", place);
+    });
+
+    // huoneen esineet  napeiksi
+    const roomItems = document.querySelector("#roomItems");
+    roomItems.innerText = "";
+    view.roomItems.forEach(item => {
+        makeButton(roomItems, "Kerää " + item, "take", item);
+    });
+
+    //repun esineet napeiksi
+    const inventory = document.querySelector("#inventory");
+    inventory.innerText = "";
+    data.state.inventory.forEach(item => {
+        makeButton(inventory, "Käytä " + item, "use", item);
+    });
+
+    // palauta nappi  vain kartanossa
+    document.querySelector("#returnButton").hidden = !view.can_return;
 }
 // peli koodi
 async function gamePage() {
@@ -131,6 +169,10 @@ if (gameState === null) {
     location.href ="/";
     return;
 }
+//palauta napin klikkaus
+document.querySelector("#returnButton").addEventListener("click", function(evt) {
+    doAction("return", null);
+});
 // hateaan huone servulta
 await doAction("look", null);
 // alku tarina näkyy vaan ekal kerral
