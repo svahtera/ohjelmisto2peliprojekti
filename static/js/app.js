@@ -172,21 +172,21 @@ function renderGame(data) {
     document.querySelector("#message").innerText = data.message;
 
     // paikat napeiksi
-    const destButtons = document.querySelector("#destButtons");
+    const destButtons = document.querySelector(".room-buttons");
     destButtons.innerText = "";
     view.dest.forEach(place => {
         makeButton(destButtons, place, "move", place);
     });
 
     // huoneen esineet  napeiksi
-    const roomItems = document.querySelector("#roomItems");
+    const roomItems = document.querySelector(".room-items");
     roomItems.innerText = "";
     view.roomItems.forEach(item => {
         makeButton(roomItems, "Kerää " + item, "take", item);
     });
 
     //repun esineet napeiksi
-    const inventory = document.querySelector("#inventory");
+    const inventory = document.querySelector(".items");
     inventory.innerText = "";
     data.state.inventory.forEach(item => {
         makeButton(inventory, "Käytä " + item, "use", item);
@@ -203,9 +203,9 @@ function renderGame(data) {
 // pelin loppu
 function showEnd(data) {
   // pelinapit pois
-  document.querySelector("#destButtons").innerText = "";
-  document.querySelector("#roomItems").innerText = "";
-  document.querySelector("#inventory").innerText = "";
+  document.querySelector(".room-buttons").innerText = "";
+  document.querySelector(".room-items").innerText = "";
+  document.querySelector(".items").innerText = "";
   document.querySelector("#returnButton").hidden = true;
 
   // loppupaneeli näkyviin

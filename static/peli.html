@@ -13,6 +13,7 @@
 <body>
     <header>
         <p>Hammarkin kilpailu</p>
+        <button id="saveButton">Tallenna</button>
     </header>
     <main>
         <div class="container">
@@ -29,10 +30,15 @@
             <div class="main-functions container-item">
                 <h2 id="roomName">[Room name]</h2>
                 <p id="roomDescription">[Room/View description]</p>
-
+                <div id="endPanel" hidden>
+                    <p id="endText"></p>
+                </div>
                 <div class="game-events">
                     <p id="message">[MESSAGE]</p>
-                    <button>Kerää</button>
+                    <div class="room-items">
+
+                    </div>
+                    <button id="returnButton">Voita peli</button>
                 </div>
             </div>
             <div class="misc-info container-item">
