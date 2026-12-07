@@ -22,7 +22,7 @@ header p {
     margin-left: 1rem;
 }
 
-#saveButton, .backButton {
+#saveButton, .backButton, .leaderboardButton {
     margin: 15px;
 }
 
