@@ -167,7 +167,7 @@ def action():
             location = room
             break
 
-    message = ""
+    message = "" # en tiedä miksi tämä on tässä tämän voisi ehkä poistaa? oli joskus joku placeholder?
 
     if action == "move":
         usedItems = state["usedItems"]
