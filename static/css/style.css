@@ -132,3 +132,28 @@ button, a {
     width: 1.5em;
     height: 1.5em;
 }
+
+.leaderboard {
+    text-align: center;
+    margin: 30px auto;
+    padding: 20px;
+    border: 1px solid rgb(100, 116, 139);
+    border-radius: 10px;
+    width: 80%;
+}
+
+.leaderboard table {
+    margin: 0 auto;
+    border-collapse: collapse;
+}
+
+.leaderboard th,
+.leaderboard td {
+    border: 1px solid rgb(100, 116, 139);
+    padding: 10px 20px;
+    text-align: center;
+}
+
+.leaderboard th {
+    background-color: rgb(38, 70, 83);
+}
