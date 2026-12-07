@@ -1,7 +1,6 @@
 ## Hammarkin kilpailu
 Peli koostuu kreivi Hammarkin mailla seikkailusta, ja sen tavoitteena on löytää aarteita joista hän on vakuuttunut.
-
-Kun peli kysyy komentoa, se näkyy ruudulla joko numerona tai suilla korostetulla kirjaimella. Alueelle siirtyessä täytyy nimetä tekstisyötteellä mihin on menossa.
+Pelin funktiot toimii napeilla, liikkuminen, tavaroitten ottaminen ja käyttäminen
 
 ### Pelin päätös
 Jos pelin sulkee, ohjelma jatkaa tallennukseen. Peli päättyy kun aarteet palauttaa kreivi Hammarkille.
