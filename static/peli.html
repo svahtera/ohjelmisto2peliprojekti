@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fi">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -13,6 +13,7 @@
 <body>
     <header>
         <p>Hammarkin kilpailu</p>
+        <button id="saveButton">Tallenna</button>
     </header>
     <main>
         <div class="container">
@@ -27,15 +28,21 @@
                 
             </div>
             <div class="main-functions container-item">
-                <h2>[Room name]</h2>
-                <p>[Room/View description]</p>
-
+                <h2 id="roomName">[Room name]</h2>
+                <p id="roomDescription">[Room/View description]</p>
+                <div id="endPanel" hidden>
+                    <p id="endText"></p>
+                </div>
                 <div class="game-events">
-                    <p>[MESSAGE]</p>
-                    <button>Kerää</button>
+                    <p id="message">[MESSAGE]</p>
+                    <div class="room-items">
+
+                    </div>
+                    <button id="returnButton">Voita peli</button>
                 </div>
             </div>
             <div class="misc-info container-item">
+                <p id="points"></p>
                 <p>Reppu (when an item is clicked it should be used)</p>
                 <div class="items">
                     <button>[Item 1]</button>
@@ -45,5 +52,6 @@
             </div>
         </div>
     </main>
+    <script src="/static/js/app.js"></script> <!-- import main js file -->
 </body>
 </html>
