@@ -6,7 +6,7 @@ Pelin funktiot toimii napeilla, liikkuminen, tavaroitten ottaminen ja käyttämi
 Jos pelin sulkee, ohjelma jatkaa tallennukseen. Peli päättyy kun aarteet palauttaa kreivi Hammarkille.
 
 ### Tallennus
-Peli kysyy haluaako pelaaja tallentaa lopettaessa. Tallennuksessa pidetään kirjaa pelaajan tilasta.
+Käyttäjä voi lataa tallennuksen json tiedostona napilla sivulta. Selaimeen myös tallentuu pelaajan tallennus localStorageen.
 
 ### Kestävä Kehitys
 Peli ei edistä köyhyyttä tai nälänhätää, saastuta veistöjä, tai ole vahingollinen terveydelle tai koulutukselle.
